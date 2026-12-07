@@ -1,6 +1,6 @@
 <?php
 // tests/apmail/ApmailConversaTelaTest.php
-// Telas das conversas do APMail no historico do cliente (12/11/2026): linha APMail na lista (Tipo, ID, Inicio, Fim, responsavel,
+// Telas das conversas do APMail no historico do cliente (12/11/2026): linha E-mail na lista (Tipo, ID, Inicio, Fim, responsavel,
 // caixa) e na linha do tempo; lupa abre a conversa; tela da conversa no layout do APMail (De/Para/Cc, Enviado por, aviso de anexos,
 // Profissional = todos), corpo limpo e isolado (iframe com sandbox), botao Abrir no APMail.
 require __DIR__ . '/../bootstrap.php';
@@ -53,12 +53,12 @@ try
     {
         preg_match_all('#<td[^>]*class="tdatagrid_cell( action)?"[^>]*>(.*?)</td>#s', $tr, $tds, PREG_SET_ORDER);
         $dados = array_values(array_map(function ($td) { return trim(strip_tags($td[2])); }, array_filter($tds, function ($td) { return $td[1] === ''; })));
-        if (($dados[0] ?? '') === 'APMail') { $linha = $dados; foreach ($tds as $td) { if ($td[1] === ' action') { $acao = $td[2]; } } }
+        if (($dados[0] ?? '') === 'E-mail') { $linha = $dados; foreach ($tds as $td) { if ($td[1] === ' action') { $acao = $td[2]; } } }
     }
-    igual('lista: linha APMail (Tipo, ID, inicio, fim, responsavel, sem especialidade, caixa)', ['APMail', (string) $conv, '10/11/2026 09:00', '10/11/2026 10:30', 'Atendente Um', '', 'Suporte'], $linha);
+    igual('lista: linha E-mail (Tipo, ID, inicio, fim, responsavel, sem especialidade, caixa)', ['E-mail', (string) $conv, '10/11/2026 09:00', '10/11/2026 10:30', 'Atendente Um', '', 'Suporte'], $linha);
     ok('lista: lupa abre pela mesma acao, com o id da conversa', strpos($acao, 'method=onAbrir') !== false && strpos($acao, 'conversa_id=' . $conv) !== false, $acao);
     ok('lista: sem traco', strpos($h, '—') === false);
-    ok('lista do outro cliente: sem a conversa', strpos(saidat(function () use ($b) { (new HistoricosAtendimentoCliente(['key' => $b]))->show(); }), '>APMail<') === false);
+    ok('lista do outro cliente: sem a conversa', strpos(saidat(function () use ($b) { (new HistoricosAtendimentoCliente(['key' => $b]))->show(); }), '>E-mail<') === false);
     $abrir = saidat(function () use ($conv, $a) { HistoricosAtendimentoCliente::onAbrir(['key' => 'm' . $conv, 'ticket_id' => 0, 'conversa_id' => $conv, 'pessoa_id' => $a]); });
     ok('onAbrir com conversa_id carrega a conversa de e-mail', strpos($abrir, 'ApmailConversaView') !== false, $abrir);
 
@@ -90,7 +90,7 @@ try
     ApmailHistoricoService::usarCaixas([]);
     $sem = saidat(function () use ($conv, $a) { $t = new ApmailConversaView(['key' => $conv, 'pessoa_id' => $a]); $t->onShow(['key' => $conv, 'pessoa_id' => $a]); $t->show(); });
     ok('usuario sem acesso a caixa: nao ve a conversa', strpos($sem, 'acesso') !== false && strpos($sem, 'Segue') === false);
-    ok('usuario sem acesso a caixa: lista sem a linha APMail', strpos(saidat(function () use ($a) { (new HistoricosAtendimentoCliente(['key' => $a]))->show(); }), '>APMail<') === false);
+    ok('usuario sem acesso a caixa: lista sem a linha E-mail', strpos(saidat(function () use ($a) { (new HistoricosAtendimentoCliente(['key' => $a]))->show(); }), '>E-mail<') === false);
     ApmailHistoricoService::usarCaixas(['00000000-0000-4000-8000-00000000cca1']);
     ok('conversa: imagem da assinatura diferenciada (nao e anexo)', strpos($v, 'assinatura') !== false && strpos($v, '1 anexo') === false);
     ok('conversa: convite de agenda diferenciado', strpos($v, 'Convite de agenda') !== false);

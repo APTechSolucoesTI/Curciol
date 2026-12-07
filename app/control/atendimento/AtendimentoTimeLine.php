@@ -184,7 +184,7 @@ Tipo: <b>{tipo_atendimento->nome}</b>";
             $o->ticket_id = 0;
             $o->conversa_id = (int) $c['id'];
             $o->pessoa_id = $pessoaId;
-            $o->tipo = 'APMail';
+            $o->tipo = 'E-mail';
             $o->id_texto = (string) $c['id'];
             $o->dt_inicio = $c['inicio_em'];
             $o->dt_final = $c['fim_em'];
