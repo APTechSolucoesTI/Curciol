@@ -231,7 +231,7 @@ Tipo: <b>{tipo_atendimento->nome}</b>";
             $o->ticket_id = $t['id'];
             $o->conversa_id = 0;
             $o->pessoa_id = $pessoaId;
-            $o->tipo = 'APChat';
+            $o->tipo = 'WhatsApp';
             $o->dt_inicio = $t['aberto_em'] ?: $t['fechado_em'];
             $o->dt_final = $t['fechado_em'];
             $o->inicio_texto = self::dataHora($o->dt_inicio);

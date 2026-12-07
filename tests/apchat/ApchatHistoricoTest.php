@@ -183,7 +183,7 @@ try
     ok('historico do cliente: abre com atendimento da Curciol e tickets juntos (sem erro de ticket_id)', strpos($h, 'não existe ou contém') === false && strpos($h, '>Atendimento<') !== false, substr($h, 0, 300));
     ok('historico: colunas Tipo, Inicio, Fim, Profissional, Especialidade e Fila', strpos($h, '>Início<') !== false && strpos($h, '>Fim<') !== false && strpos($h, '>Fila<') !== false
         && strpos($h, '>Data<') === false, substr($h, 0, 300));
-    ok('historico: ticket como APChat, sem icone do WhatsApp', strpos($h, 'APChat') !== false && strpos($h, 'fa-whatsapp') === false);
+    ok('historico: ticket como WhatsApp, sem icone do WhatsApp', strpos($h, '>WhatsApp<') !== false && strpos($h, 'fa-whatsapp') === false);
     ok('historico: na lista so o atribuido (quem so respondeu nao aparece)', strpos($h, 'Atendente Dois') === false);
     ok('historico: sem traco', strpos($h, '—') === false);
     // 11/11/2026 (tarde): coluna ID entre Tipo e Inicio; uma coluna so de acao (lupa alinhada a esquerda); ticket sem especialidade
@@ -198,7 +198,7 @@ try
     }
     $atend = (int) q("SELECT id FROM atendimento WHERE cliente_id = {$a} ORDER BY id DESC LIMIT 1")[0]['id'];
     ok('historico: cabecalho Tipo, ID, Inicio, Fim, Profissional, Especialidade, Fila nessa ordem', preg_match('#>Tipo<.*>ID<.*>Início<.*>Fim<.*>Profissional<.*>Especialidade<.*>Fila<#s', $h) === 1);
-    igual('historico: linha do ticket #10 (ID, inicio, fim, atribuido, sem especialidade, fila)', ['APChat', '10', '05/11/2026 08:00', '05/11/2026 10:00', 'Atendente Um', '', 'Fila Um'], $linhas['10']['dados'] ?? null);
+    igual('historico: linha do ticket #10 (ID, inicio, fim, atribuido, sem especialidade, fila)', ['WhatsApp', '10', '05/11/2026 08:00', '05/11/2026 10:00', 'Atendente Um', '', 'Fila Um'], $linhas['10']['dados'] ?? null);
     igual('historico: linha do atendimento da Curciol (especialidade do profissional)', ['Atendimento', (string) $atend, '06/11/2026 09:00', '06/11/2026 09:30', MARCA_HIST . ' PROF', $espTexto, ''],
           $linhas[(string) $atend]['dados'] ?? null);
     ok('historico: uma coluna so de acao em todas as linhas, com a lupa', count($linhas) === 5 && count(array_filter($linhas, function ($l) { return $l['acoes'] === 1 && strpos($l['acao'], 'fa-search') !== false; })) === 5,
