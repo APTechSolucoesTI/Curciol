@@ -1224,6 +1224,12 @@ class ClienteForm extends TPage
             {
                 TToast::show('warning', APChatContactService::avisoDaTela($sincronizacao_apchat, 'Cliente salvo'), 'topRight', 'fas:exclamation-triangle');
             }
+            // APMAIL (11/12/2026): o cadastro vai na hora como contato do APMail (ApmailContatoService); falha so avisa
+            $sincronizacao_apmail = ApmailContatoService::sincronizarPessoa((int) $object->id);
+            if ($aviso_apmail = ApmailContatoService::avisoDaTela($sincronizacao_apmail, 'Cliente salvo'))
+            {
+                TToast::show('warning', $aviso_apmail, 'topRight', 'fas:exclamation-triangle');
+            }
 
             // o cadastro completo tira o aviso de todos os agendamentos do cliente na agenda aberta, de onde quer que tenha sido salvo
             TScript::create("if ($('#agendamentos').data('fullcalendar')) { $('#agendamentos').data('fullcalendar').refetchEvents(); }");
@@ -1292,6 +1298,7 @@ class ClienteForm extends TPage
                 $param['delete']=NULL;
 
                 APChatContactService::aposExcluirPessoa((int) $param['id']);
+                ApmailContatoService::aposExcluirPessoa((int) $param['id']);
                 Navegacao::voltarParaLista('ClienteList', __CLASS__);
                 TSession::setValue(__CLASS__.'_filter_data', NULL);
                 TSession::setValue(__CLASS__.'_filters', NULL);

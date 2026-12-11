@@ -61,6 +61,8 @@ class ApchatVinculoService
             throw $e;
         }
 
+        // o telefone novo tambem vai para o contato do APMail (11/12/2026)
+        ApmailContatoService::sincronizarPessoa((int) $pessoaId, ApmailContatoLog::ORIGEM_TELA);
         return APChatContactService::sincronizarPessoa($pessoaId, [], ApchatContatoLog::ORIGEM_TELA);
     }
 
@@ -105,6 +107,8 @@ class ApchatVinculoService
             throw $e;
         }
 
+        // o telefone novo tambem vai para o contato do APMail (11/12/2026)
+        ApmailContatoService::sincronizarPessoa((int) $pessoaId, ApmailContatoLog::ORIGEM_TELA);
         return APChatContactService::sincronizarPessoa($pessoaId, [], ApchatContatoLog::ORIGEM_TELA);
     }
 

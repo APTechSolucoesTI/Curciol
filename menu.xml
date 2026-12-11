@@ -242,6 +242,15 @@
             </menuitem>
         </menu>
         </menuitem>
+        <menuitem label="APMail">
+        <icon>fas:envelope fa-fw </icon>
+        <menu>
+            <menuitem label="Integração contatos">
+            <icon>fas:sync-alt fa-fw </icon>
+            <action>ApmailContatoList#method=onShow</action>
+            </menuitem>
+        </menu>
+        </menuitem>
         <menuitem label="Atendimento">
         <icon>far:clipboard fa-fw </icon>
         <menu>

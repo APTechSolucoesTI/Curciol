@@ -844,6 +844,12 @@ class ProfissionalForm extends TPage
             {
                 TToast::show('warning', APChatContactService::avisoDaTela($sincronizacao_apchat, 'Registro salvo'), 'topRight', 'fas:exclamation-triangle');
             }
+            // APMAIL (11/12/2026): o cadastro vai na hora como contato do APMail (ApmailContatoService); falha so avisa
+            $sincronizacao_apmail = ApmailContatoService::sincronizarPessoa((int) $object->id);
+            if ($aviso_apmail = ApmailContatoService::avisoDaTela($sincronizacao_apmail, 'Registro salvo'))
+            {
+                TToast::show('warning', $aviso_apmail, 'topRight', 'fas:exclamation-triangle');
+            }
 
             TToast::show('success', "Registro salvo", 'topRight', 'far:check-circle');
             Navegacao::continuarNoRegistro(__CLASS__, (int) $object->id, (array) $param);
@@ -899,6 +905,7 @@ class ProfissionalForm extends TPage
                 TTransaction::close();
 
                 APChatContactService::aposExcluirPessoa((int) $param['id']);
+                ApmailContatoService::aposExcluirPessoa((int) $param['id']);
                 Navegacao::voltarParaLista('ProfissionalList', __CLASS__);
                 TToast::show('success', "Registro excluído", 'topRight', 'far:check-circle');
 
