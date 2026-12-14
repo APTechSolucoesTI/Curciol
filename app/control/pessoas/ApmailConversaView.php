@@ -112,14 +112,26 @@ class ApmailConversaView extends TPage
         $corpoHtml = EmailHtmlLimpo::limpar((string) $m['corpo_html']);
         if (trim(strip_tags($corpoHtml, '<img>')) !== '')
         {
+            // 14/12/2026: historico citado (as mensagens anteriores, que ja aparecem na conversa) fica recolhido
+            [$resposta, $historico] = EmailHtmlLimpo::separarHistorico($corpoHtml);
+            if ($historico !== '')
+            {
+                $corpoHtml = $resposta . '<details class="apm-hist"><summary><span class="ver">&bull;&bull;&bull; Mostrar histórico</span>'
+                           . '<span class="ocultar">Ocultar histórico</span></summary><div class="apm-hist-corpo">' . $historico . '</div></details>';
+            }
             $doc = '<!DOCTYPE html><html><head><meta charset="utf-8">'
                  . '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">'
                  . '<style>body{font:13px/1.45 Arial,Helvetica,sans-serif;margin:0;color:#222;overflow-wrap:anywhere}'
                  . 'img{max-width:100%;height:auto}table{max-width:100%}.apm-img{color:#888;font-style:italic}'
                  . 'blockquote{border-left:3px solid #d6dbe1;margin:6px 0;padding-left:8px;color:#555}'
-                 . 'a{pointer-events:none;cursor:default}a:not([style]){color:#1a73e8;text-decoration:underline}</style></head><body>' . $corpoHtml . '</body></html>';
+                 . 'a{pointer-events:none;cursor:default}a:not([style]){color:#1a73e8;text-decoration:underline}'
+                 . '.apm-hist{margin-top:10px}.apm-hist>summary{display:inline-block;list-style:none;cursor:pointer;font:12px Arial,Helvetica,sans-serif;color:#555;'
+                 . 'background:#f1f3f5;border:1px solid #d6dbe1;border-radius:12px;padding:2px 10px;user-select:none}.apm-hist>summary::-webkit-details-marker{display:none}'
+                 . '.apm-hist>summary:hover{background:#e7eaee}.apm-hist[open]>summary{margin-bottom:8px}.apm-hist[open] .ver,.apm-hist:not([open]) .ocultar{display:none}'
+                 . '.apm-hist-corpo{border-left:3px solid #d6dbe1;padding-left:10px;color:#444}</style></head><body>' . $corpoHtml . '</body></html>';
+            // altura do quadro = conteudo; acompanha o abrir/fechar do historico
             $corpo = '<iframe class="apm-quadro" sandbox="allow-same-origin" referrerpolicy="no-referrer" '
-                   . 'onload="try{var d=this.contentWindow.document;this.style.height=\'10px\';this.style.height=(Math.max(d.body.scrollHeight,d.documentElement.scrollHeight)+4)+\'px\'}catch(e){}" srcdoc="' . $h($doc) . '"></iframe>';
+                   . 'onload="try{var f=this,d=f.contentWindow.document,a=function(){f.style.height=\'10px\';f.style.height=(Math.max(d.body.scrollHeight,d.documentElement.scrollHeight)+4)+\'px\'};a();d.addEventListener(\'toggle\',a,true)}catch(e){}" srcdoc="' . $h($doc) . '"></iframe>';
         }
         else
         {

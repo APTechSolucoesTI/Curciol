@@ -36,4 +36,23 @@ igual('meta, link e base somem; style vira so o CSS limpo', '<style>p{color:red}
 igual('vazio', '', $l(''));
 igual('so texto: escapado', 'a &lt; b', $l('a < b'));
 
+// 14/12/2026: historico citado separado da resposta (a tela mostra recolhido)
+$s = function (string $h) { return EmailHtmlLimpo::separarHistorico(EmailHtmlLimpo::limpar($h)); };
+$outlook = '<div><p>Obrigado, recebido.</p><p>Kleber</p></div><p> </p><div><div style="border:none;border-top:solid #E1E1E1 1.0pt"><p><b><span>De:</span></b><span> Silvério &lt;s@x.com&gt;<br><b>Enviada em:</b> quarta-feira, 2 de setembro de 2026 07:10<br><b>Para:</b> k@c.com</span></p></div><p>Segue o contrato.</p></div>';
+[$r, $hist] = $s($outlook);
+igual('Outlook: resposta fica', true, strpos($r, 'Obrigado, recebido.') !== false && strpos($r, 'Enviada em') === false);
+igual('Outlook: historico comeca na borda e leva o resto', true, strpos($hist, 'border-top') !== false && strpos($hist, 'Segue o contrato.') !== false && strpos($hist, 'Silvério') !== false);
+[$r, $hist] = $s('<div>Recebido.<br><br>Gabriel<br><br>-----Mensagem original-----<br>De: Kleber &lt;k@c.com&gt;<br>Enviada em: quarta-feira<br>Assunto: X<br><br>Texto antigo</div>');
+igual('Mensagem original no meio do texto: resposta', true, strpos($r, 'Recebido.') !== false && strpos($r, 'Mensagem original') === false);
+igual('Mensagem original no meio do texto: historico', true, strpos($hist, '-----Mensagem original-----') === 0 && strpos($hist, 'Texto antigo') !== false);
+[$r, $hist] = $s('<div dir="auto">Podemos conversar amanhã.</div><div><br><div>Em 10 de fev. de 2022 18:18, Roberto &lt;r@y.com&gt; escreveu:<br><blockquote>Dr. Kleber, há possibilidade?</blockquote></div></div>');
+igual('escreveu: resposta', true, strpos($r, 'Podemos conversar amanhã.') !== false && strpos($r, 'escreveu') === false);
+igual('escreveu: historico com a citacao', true, strpos($hist, 'escreveu:') !== false && strpos($hist, 'possibilidade') !== false);
+[$r, $hist] = $s('<p>Oi</p><hr><p><b>From:</b> A<br><b>Sent:</b> Monday<br>old</p>');
+igual('linha hr antes do cabecalho vai junto', true, strpos($hist, '<hr>') === 0 && strpos($r, '<hr>') === false);
+igual('sem marcador: nada muda', ['<p>Bom dia, segue.</p>', ''], $s('<p>Bom dia, segue.</p>'));
+igual('encaminhado sem comentario: nada muda', '', $s('<p><b>De:</b> A<br><b>Enviada em:</b> ontem</p><p>texto</p>')[1]);
+igual('style do e-mail fica na resposta', true, strpos($s('<style>p{color:red}</style><p>Ok</p><p>-----Original Message-----<br>x</p>')[0], '<style>p{color:red}</style>') === 0);
+igual('"De:" no meio de frase nao corta', '', $s('<p>Conforme a lista De: itens pedidos, a Data: fica para depois.</p>')[1]);
+
 fim();
