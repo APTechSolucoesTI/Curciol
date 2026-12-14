@@ -71,7 +71,9 @@ class ApmailSincronizacaoService
     public static function processar($param = null): array
     {
         $r = ['conversas' => 0, 'mensagens' => 0, 'ignoradas' => 0, 'erro' => null];
-        $h = @fopen(self::$trava ?? sys_get_temp_dir() . '/curciol-apmail-sinc.lock', 'c');
+        // 14/12/2026: trava por instalacao (producao e homologacao no mesmo servidor rodam no mesmo minuto; com uma trava so, uma
+        // delas desistia calada como 'ocupado')
+        $h = @fopen(self::$trava ?? sys_get_temp_dir() . '/curciol-apmail-sinc-' . substr(md5(dirname(__DIR__, 2)), 0, 12) . '.lock', 'c');
         if (!$h || !flock($h, LOCK_EX | LOCK_NB))
         {
             if ($h) { fclose($h); }
