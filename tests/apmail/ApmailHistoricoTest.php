@@ -58,7 +58,12 @@ try
     igual('profissionais: responsavel e quem enviou, sem repetir', ['Atendente Um', 'Atendente Dois'], $d['profissionais']);
     lanca('conversa de outro cliente: recusada', fn() => ApmailHistoricoService::conversa($c3, $a), 'não é deste cliente');
 
-    // acesso as caixas do APMail
+    // 15/12/2026: sem filtro de caixa, todo usuario ve todas as conversas do cliente
+    ApmailHistoricoService::usarCaixas(null);
+    igual('sem filtro: conversas de todas as caixas', [$c2, $c1], array_map('intval', array_column(ApmailHistoricoService::conversas($a), 'id')));
+    igual('sem filtro: abre conversa de qualquer caixa', $c2, (int) ApmailHistoricoService::conversa($c2, $a)['conversa']['id']);
+    lanca('sem filtro: conversa de outro cliente continua recusada', fn() => ApmailHistoricoService::conversa($c3, $a), 'não é deste cliente');
+    // filtro de caixas (so testes)
     ApmailHistoricoService::usarCaixas([CX_A]);
     igual('so as conversas das caixas que o usuario acessa', [$c1], array_map('intval', array_column(ApmailHistoricoService::conversas($a), 'id')));
     lanca('conversa de caixa sem acesso: recusada', fn() => ApmailHistoricoService::conversa($c2, $a), 'acesso');

@@ -5,7 +5,8 @@
  *
  * - e-mails do cliente: o do cadastro e os dos contatos (minusculas); homologacao: so os de 'historico_somente_emails';
  * - conversas: as que tem algum desses e-mails entre os participantes, decidido na hora (cadastrar um e-mail traz as antigas);
- * - ACESSO (12/11/2026, mesmas regras do APMail): cada usuario so ve as conversas das caixas que ele acessa no APMail. As caixas vem
+ * - ACESSO (15/12/2026): todo usuario da Curciol ve na ficha TODAS as conversas do cliente, de qualquer caixa (pedido do escritorio).
+ *   O botao Abrir no APMail continua com as regras do APMail. Ate 15/12/2026: cada usuario so via as conversas das caixas que acessava no APMail. As caixas vem
  *   das notificacoes do APMail para o e-mail do usuario (Usuarios das integracoes), guardadas 60 s em apmail_usuario.caixas: mudou o
  *   acesso no APMail, muda aqui em ate 1 minuto. 404 (usuario fora do APMail) = nenhuma; APMail fora do ar = ultimo acesso conhecido;
  * - mensagens da conversa: da mais recente para a mais antiga;
@@ -80,13 +81,13 @@ class ApmailHistoricoService
         return $ids;
     }
 
-    /** Conversas do cliente nas caixas que o usuario logado acessa no APMail, mais recente primeiro. */
+    /** Conversas do cliente, de todas as caixas (15/12/2026), mais recente primeiro. Testes: usarCaixas limita as caixas. */
     public static function conversas(int $pessoaId): array
     {
-        return self::consultar($pessoaId, self::caixasPermitidas());
+        return self::consultar($pessoaId, self::$caixasForcadas);
     }
 
-    /** {conversa, mensagens (mais recente primeiro), profissionais}. So conversa do proprio cliente e de caixa que o usuario acessa. */
+    /** {conversa, mensagens (mais recente primeiro), profissionais}. So conversa do proprio cliente (de qualquer caixa). */
     public static function conversa(int $conversaId, int $pessoaId): array
     {
         $da = null;
